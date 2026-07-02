@@ -1571,6 +1571,14 @@ if MCP_AVAILABLE:
                     user_api_key_auth=user_api_key_auth,
                 ):
                     extra_headers = _without_authorization(extra_headers)
+        elif server.is_true_passthrough or server.is_oauth_delegate:
+            extra_headers = oauth2_headers.copy() if oauth2_headers else None
+            if extra_headers and _should_strip_caller_authorization(
+                mcp_server=server,
+                raw_headers=raw_headers,
+                user_api_key_auth=user_api_key_auth,
+            ):
+                extra_headers = _without_authorization(extra_headers)
 
         if server.extra_headers and raw_headers:
             if extra_headers is None:
